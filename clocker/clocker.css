@@ -1,13 +1,21 @@
-/* ---------- Colors and sizes (change them here) ---------- */
+/* =========================================================
+   Noble Finances – Book an appointment page
+   Corrected, responsive stylesheet (replaces clocker.css)
+   ========================================================= */
+
+/* ---------- Tokens (change them here) ---------- */
 :root {
   --green: #2e4f22;
+  --mint: #d1f8db;          /* header + hero background */
+  --mint-deep: #a2f0c0;     /* image box */
   --light-text: #f5fff1;
+  --footer-muted: #d5e4d0;
   --white: #ffffff;
-  --page-padding: 68px;
+  --page-padding: clamp(22px, 4vw, 40px);
 }
 
-
-* {
+/* ---------- Reset / base ---------- */
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -20,240 +28,228 @@ body {
   font-size: 18px;
   line-height: 1.2;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;               /* safety net against sideways scroll */
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+img { display: block; max-width: 100%; height: auto; }
+
+a { color: inherit; text-decoration: none; }
 
 a:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 3px;
 }
 
-
+/* ---------- Logo ---------- */
 .logo {
   font-family: "DM Sans", "Work Sans", Arial, sans-serif;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 500;
   letter-spacing: -0.05em;
   white-space: nowrap;
 }
 
-
+/* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 47px;
-  padding: 0 16px;
+  height: 37px;
+  padding: 0 24px;
   border-radius: 999px;
   background: var(--green);
   color: var(--white);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
   transition: opacity 0.15s ease;
 }
-
-.btn:hover {
-  opacity: 0.85;
-}
+.btn:hover { opacity: 0.85; }
 
 .btn--light {
   background: var(--white);
   color: var(--green);
 }
 
-.header .btn {
-  
-}
-
+/* ---------- Nav links ---------- */
 .nav-link {
-  font-size: 15px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--green);
 }
-
 .nav-link:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-
+/* =========================================================
+   HEADER
+   ========================================================= */
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 39px var(--page-padding) 0;
-  background-color:#c2f4ce ;
+  gap: 16px;
+  padding: 32px var(--page-padding);
+  background-color: var(--mint);
 }
 
 .header__nav {
   display: flex;
   align-items: center;
-  gap: 38px;
+  gap: 20px;
 }
 
-
+/* =========================================================
+   HERO
+   ========================================================= */
 .hero {
   display: flex;
   align-items: center;
   min-height: 520px;
-  
+  background-color: var(--mint);
 }
 
 .hero__inner {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 86px;
-  width:100%;
-  flex-shrink: 0;            /* stops the box from narrowing */
-  margin-right: auto;        /* pins it to the left */
-  padding: 40px;
-  background-color: #c2f4ce;
+  gap: clamp(40px, 7vw, 100px);
+  width: 100%;
+  padding: 80px var(--page-padding);
 }
+
+/* image box now SHRINKS with the screen instead of being locked at 510px */
 .hero-img-box {
   display: flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;               /* box never narrows */
-  width: 510px;                 /* make the box bigger/smaller here */
-  height: 510px;
-  background: #a2f0c0;          
+  flex: 0 1 510px;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  background: var(--mint-deep);
   border-radius: 24px;
 }
 
-
-
 .hero__image {
-  width: 608px;
-  height: 608px;
-   flex-shrink: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
   object-fit: cover;
   object-position: 50% 50%;
 }
 
+.hero__text {
+  flex: 1 1 0;
+  min-width: 0;                      /* lets the text column shrink */
+}
+
 .hero__title {
-  max-width: 400px;
-  font-size: 40px;
+  max-width: 520px;
+  font-size: clamp(34px, 5vw, 60px);
   font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  line-height: 1.08;
+  letter-spacing: -0.042em;
 }
 
 .hero__sub {
-  margin-top: 27px;
-  line-height: 1.3;
+  margin-top: 20px;
+  font-size: 16px;
+  line-height: 1.1;
 }
 
-.hero__text .btn {
-  margin-top: 55px;
-}
+.hero__text .btn { margin-top: 50px; }
 
-/* ---------- Footer ---------- */
+/* =========================================================
+   FOOTER
+   ========================================================= */
 .footer {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 80px;
-  min-height: 400px;
-  padding: 44px var(--page-padding) 35px;
+  min-height: 346px;
+  padding: 40px var(--page-padding) 35px;
   background-color: var(--green);
   color: var(--light-text);
 }
 
-.footer .logo {
-  
-}
+.footer .logo { color: var(--white); }
 
 .footer__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
 }
 
 .footer__nav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 350px;
+  flex-wrap: wrap;
+  gap: 20px;                          /* was a fixed width: 350px */
 }
+
+.footer .nav-link { color: var(--footer-muted); }
 
 .footer__bottom {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 30px;
-  font-size: 14px;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.15;
+  color: var(--footer-muted);
 }
 
-.footer__tagline {
-  max-width: 340px;
-  opacity: 0.85;
-  color:var(--green) ;
-}
-
+.footer__tagline { max-width: 340px; }
 .footer__tagline strong {
   display: block;
   font-weight: 500;
-  color: var(--green);
-  opacity: 1;
+  color: var(--white);
 }
 
-.footer__copy {
-  width: 350px;
-  font-size: 14px;
-  opacity: 0.85;
-  color: var(--green);
-}
+.footer__copy { text-align: right; }
 
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
 
-.fade-in {
-  opacity: 1;
-  transition: opacity 0.7s ease;
-}
-
-/* ===== RESPONSIVE: keep at the bottom of the file ===== */
-
-@media (max-width: 1024px) {
-  :root { --page-padding: 40px; }
-
-  .hero__inner { gap: 48px; padding: 40px var(--page-padding); }
-  .hero-img-box {
-    width: min(400px, 45%);
+/* Large screens: let the image slightly overflow its box, as in your design */
+@media (min-width: 1200px) {
+  .hero__image {
+    width: 119%;                       /* ≈ 608px inside a 510px box */
     height: auto;
     aspect-ratio: 1 / 1;
-    flex-shrink: 1;
+    flex-shrink: 0;
   }
-  .hero__image { width: 92%; }
-  .hero__text { flex: 1; min-width: 0; }
-  .hero__title { font-size: 36px; }
-  .footer__nav { width: 300px; }
 }
 
-@media (max-width: 800px) {
-  :root { --page-padding: 22px; }
+/* Tablet */
+@media (max-width: 1024px) {
+  .hero { min-height: 0; }
+  .hero__inner { padding-block: 56px; gap: 48px; }
+  .hero-img-box { flex-basis: 400px; }
+}
 
-  .header { padding: 24px var(--page-padding); }
+/* Stack hero and footer */
+@media (max-width: 800px) {
+  .header { padding-block: 24px; }
   .header__nav { gap: 18px; }
 
-  .hero { min-height: 0; padding: 0; }
   .hero__inner {
     flex-direction: column;
     align-items: stretch;
     gap: 32px;
-    padding: 40px var(--page-padding) 56px;
+    padding-block: 40px 56px;
   }
   .hero-img-box {
+    flex: none;
     width: 100%;
     max-width: 440px;
     margin-inline: auto;
   }
-  .hero__image { width: 88%; }
   .hero__title { max-width: none; font-size: clamp(32px, 9vw, 40px); }
   .hero__sub { margin-top: 18px; font-size: 17px; }
   .hero__text .btn { margin-top: 32px; }
@@ -265,61 +261,18 @@ a:focus-visible {
     align-items: flex-start;
     gap: 24px;
   }
-  .footer__nav { width: auto; gap: 24px; }
-  .footer__copy { width: auto; }
   .footer__tagline { max-width: none; }
+  .footer__copy { text-align: left; }
 }
 
+/* Phones */
 @media (max-width: 480px) {
-  .header .nav-link { display: none; }
   .logo { font-size: 19px; }
-  .btn { height: 44px; padding: 0 14px; font-size: 13px; }
+  .header .nav-link { display: none; }   /* keeps the header on one line */
+  .btn { height: 44px; padding: 0 16px; font-size: 13px; }
   .hero__text .btn { width: 100%; }
-  .footer__nav { flex-wrap: wrap; }
 }
 
-.footer .nav-link,
-.footer__tagline,
-.footer__tagline strong,
-.footer__copy {
-  color: white;   
-  opacity: 1;
-}
-@media (min-width: 1025px) {
-  .header {
-    padding: 32px 40px;
-    background-color: #d1f8db;
-  }
-  .logo { font-size: 20px; }
-  .header__nav { gap: 20px; }
-  .header .nav-link { font-size: 12px; }
-  .header .btn {
-    height: 37px;
-    padding: 0 24px;
-    font-size: 12px;
-  }
-
-  .hero__inner {
-    gap: 100px;
-    padding: 80px 40px;
-    background-color: #d1f8db;
-  }
-
-  .hero__title {
-    max-width: 520px;
-    font-size: 60px;
-    line-height: 65px;
-    letter-spacing: -0.042em;
-  }
-  .hero__sub {
-    margin-top: 20px;
-    font-size: 16px;
-    line-height: 1.1;
-  }
-  .hero__text .btn {
-    margin-top: 50px;
-    height: 37px;
-    padding: 0 24px;
-    font-size: 12px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
 }
