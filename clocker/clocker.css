@@ -1,6 +1,8 @@
 /* =========================================================
    Noble Finances – Book an appointment page
-   Corrected, responsive stylesheet (replaces clocker.css)
+   Fully responsive stylesheet (replaces clocker.css)
+   Mobile-first behaviour: nothing is ever hidden, the nav
+   collapses into an accessible menu on small screens.
    ========================================================= */
 
 /* ---------- Tokens (change them here) ---------- */
@@ -11,7 +13,14 @@
   --light-text: #f5fff1;
   --footer-muted: #d5e4d0;
   --white: #ffffff;
-  --page-padding: clamp(22px, 4vw, 40px);
+  --line: rgba(46, 79, 34, 0.16);
+
+  --page-padding: clamp(20px, 4vw, 40px);
+  /* keeps content clear of notches / rounded corners in landscape */
+  --pad-l: max(var(--page-padding), env(safe-area-inset-left, 0px));
+  --pad-r: max(var(--page-padding), env(safe-area-inset-right, 0px));
+
+  --tap: 44px;              /* minimum comfortable touch target */
 }
 
 /* ---------- Reset / base ---------- */
@@ -21,21 +30,29 @@
   padding: 0;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;   /* stop iOS inflating text in landscape */
+  text-size-adjust: 100%;
+}
+
 body {
+  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--white);
   color: var(--green);
   font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif;
   font-size: 18px;
   line-height: 1.2;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;               /* safety net against sideways scroll */
+  overflow-x: clip;                 /* no sideways scroll, doesn't break sticky */
 }
 
 img { display: block; max-width: 100%; height: auto; }
 
 a { color: inherit; text-decoration: none; }
 
-a:focus-visible {
+a:focus-visible,
+button:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 3px;
 }
@@ -64,7 +81,6 @@ a:focus-visible {
   white-space: nowrap;
   transition: opacity 0.15s ease;
 }
-.btn:hover { opacity: 0.85; }
 
 .btn--light {
   background: var(--white);
@@ -77,20 +93,59 @@ a:focus-visible {
   font-weight: 500;
   color: var(--green);
 }
-.nav-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+
+/* hover effects only where a real pointer exists (no sticky hover on touch) */
+@media (hover: hover) {
+  .btn:hover { opacity: 0.85; }
+  .nav-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
+
+/* ---------- Menu toggle (hidden on desktop) ---------- */
+.nav-toggle {
+  display: none;
+  position: relative;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  margin-right: -10px;              /* optically aligns the bars with the edge */
+  border: 0;
+  background: none;
+  color: var(--green);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-toggle__bar,
+.nav-toggle__bar::before {
+  position: absolute;
+  left: 50%;
+  width: 22px;
+  height: 2px;
+  margin-left: -11px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.25s ease, top 0.25s ease;
+}
+.nav-toggle__bar { top: 50%; margin-top: -1px; transform: translateY(-4px); }
+.nav-toggle__bar::before { content: ""; top: 0; transform: translateY(8px); }
+
+.nav-toggle[aria-expanded="true"] .nav-toggle__bar         { transform: rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle__bar::before { transform: rotate(-90deg); }
 
 /* =========================================================
    HEADER
    ========================================================= */
 .header {
+  position: relative;               /* anchor for the mobile menu panel */
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 32px var(--page-padding);
+  padding: 32px var(--pad-r) 32px var(--pad-l);
   background-color: var(--mint);
 }
 
@@ -116,10 +171,10 @@ a:focus-visible {
   align-items: center;
   gap: clamp(40px, 7vw, 100px);
   width: 100%;
-  padding: 80px var(--page-padding);
+  padding: 80px var(--pad-r) 80px var(--pad-l);
 }
 
-/* image box now SHRINKS with the screen instead of being locked at 510px */
+/* image box SHRINKS with the screen instead of being locked at 510px */
 .hero-img-box {
   display: flex;
   align-items: center;
@@ -141,7 +196,7 @@ a:focus-visible {
 
 .hero__text {
   flex: 1 1 0;
-  min-width: 0;                      /* lets the text column shrink */
+  min-width: 0;                     /* lets the text column shrink */
 }
 
 .hero__title {
@@ -150,12 +205,16 @@ a:focus-visible {
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.042em;
+  overflow-wrap: break-word;        /* long words never push the layout */
+  text-wrap: balance;
 }
 
 .hero__sub {
   margin-top: 20px;
+  max-width: 46ch;
   font-size: 16px;
-  line-height: 1.1;
+  line-height: 1.25;
+  text-wrap: pretty;
 }
 
 .hero__text .btn { margin-top: 50px; }
@@ -169,7 +228,7 @@ a:focus-visible {
   justify-content: space-between;
   gap: 80px;
   min-height: 346px;
-  padding: 40px var(--page-padding) 35px;
+  padding: 40px var(--pad-r) max(35px, env(safe-area-inset-bottom, 0px)) var(--pad-l);
   background-color: var(--green);
   color: var(--light-text);
 }
@@ -187,7 +246,7 @@ a:focus-visible {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 20px;                          /* was a fixed width: 350px */
+  gap: 20px;
 }
 
 .footer .nav-link { color: var(--footer-muted); }
@@ -216,10 +275,10 @@ a:focus-visible {
    RESPONSIVE
    ========================================================= */
 
-/* Large screens: let the image slightly overflow its box, as in your design */
+/* Large screens: image slightly overflows its box, as in the design */
 @media (min-width: 1200px) {
   .hero__image {
-    width: 119%;                       /* ≈ 608px inside a 510px box */
+    width: 119%;                    /* ≈ 608px inside a 510px box */
     height: auto;
     aspect-ratio: 1 / 1;
     flex-shrink: 0;
@@ -233,10 +292,50 @@ a:focus-visible {
   .hero-img-box { flex-basis: 400px; }
 }
 
+/* ---------- Collapse the nav into a menu ----------
+   Applies only when JS is running (html.js), so without JS
+   every link, including Services, simply stays visible.      */
+@media (max-width: 720px) {
+  .js .nav-toggle { display: block; }
+
+  .js .header__nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px var(--pad-r) 24px var(--pad-l);
+    background-color: var(--mint);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 18px 30px -18px rgba(46, 79, 34, 0.35);
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .js .header.is-open .header__nav { display: flex; }
+
+  .js .header__nav .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    font-size: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .js .header__nav .btn {
+    width: 100%;
+    height: 48px;
+    margin-top: 20px;
+    font-size: 15px;
+  }
+}
+
 /* Stack hero and footer */
 @media (max-width: 800px) {
-  .header { padding-block: 24px; }
-  .header__nav { gap: 18px; }
+  .header { padding-block: 20px; }
 
   .hero__inner {
     flex-direction: column;
@@ -250,8 +349,8 @@ a:focus-visible {
     max-width: 440px;
     margin-inline: auto;
   }
-  .hero__title { max-width: none; font-size: clamp(32px, 9vw, 40px); }
-  .hero__sub { margin-top: 18px; font-size: 17px; }
+  .hero__title { max-width: none; font-size: clamp(32px, 9vw, 44px); }
+  .hero__sub { margin-top: 18px; max-width: none; font-size: 17px; }
   .hero__text .btn { margin-top: 32px; }
 
   .footer { min-height: 0; gap: 48px; padding-top: 40px; }
@@ -261,6 +360,7 @@ a:focus-visible {
     align-items: flex-start;
     gap: 24px;
   }
+  .footer__nav { gap: 4px 24px; }
   .footer__tagline { max-width: none; }
   .footer__copy { text-align: left; }
 }
@@ -268,11 +368,43 @@ a:focus-visible {
 /* Phones */
 @media (max-width: 480px) {
   .logo { font-size: 19px; }
-  .header .nav-link { display: none; }   /* keeps the header on one line */
-  .btn { height: 44px; padding: 0 16px; font-size: 13px; }
+  .btn { height: var(--tap); padding: 0 20px; font-size: 14px; }
   .hero__text .btn { width: 100%; }
+
+  /* comfortable tap targets in the footer */
+  .footer .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: 14px;
+  }
+  .footer__bottom { font-size: 13px; }
 }
 
+/* Very small phones (iPhone SE 1st gen, Galaxy Fold cover screen, 320px) */
+@media (max-width: 360px) {
+  :root { --page-padding: 16px; }
+  .hero__inner { gap: 24px; padding-block: 32px 44px; }
+  .hero__title { font-size: 30px; }
+  .hero-img-box { border-radius: 18px; }
+}
+
+/* Short landscape phones: don't let the hero swallow the screen */
+@media (max-height: 520px) and (orientation: landscape) {
+  .header { padding-block: 14px; }
+  .hero__inner { padding-block: 28px; gap: 32px; }
+  .hero-img-box { flex-basis: 260px; }
+  .js .header__nav { max-height: calc(100dvh - 72px); }
+}
+
+/* Large phones / tablets in landscape that still use the stacked layout */
+@media (max-width: 800px) and (min-width: 560px) and (orientation: landscape) {
+  .hero-img-box { max-width: 320px; }
+}
+
+/* Respect user preferences */
 @media (prefers-reduced-motion: reduce) {
-  .btn { transition: none; }
+  .btn,
+  .nav-toggle__bar,
+  .nav-toggle__bar::before { transition: none; }
 }
